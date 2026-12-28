@@ -57,6 +57,24 @@ export const COUNTRIES: Country[] = [
 /** Cumulative share of views reached by the end of each day (days 1 to 7). */
 const DAY_SHARES = [0.62, 0.75, 0.85, 0.9, 0.94, 0.97, 1];
 
+/**
+ * Targets for the long-range projection. Long-range numbers are always a
+ * projection of the model, never a promise about a real platform.
+ */
+export const MILESTONES = [
+  { target: 1_000, label: "1K" },
+  { target: 5_000, label: "5K" },
+  { target: 25_000, label: "25K" },
+  { target: 50_000, label: "50K" },
+  { target: 100_000, label: "100K" },
+  { target: 500_000, label: "500K" },
+  { target: 1_000_000, label: "1M" },
+  { target: 5_000_000, label: "5M" },
+] as const;
+
+/** How far ahead the projection looks. Later targets show as "over a year". */
+export const REACH_HORIZON_DAYS = 365;
+
 /** Cumulative share of a 1,000-impression wave that arrives by each time mark. */
 const TIMELINE = [
   { label: "1 hour", share: 0.12 },
@@ -115,6 +133,29 @@ export type DayRow = {
   cumulative: number;
 };
 
+export type MilestoneState = "reachable" | "slow" | "out";
+
+export type ReachMilestone = {
+  target: number;
+  label: string;
+  /** reachable: within a year; slow: later than a year; out: never in this model. */
+  state: MilestoneState;
+  /** Best estimate of whole days to pass this target. Null when out of reach. */
+  days: number | null;
+  /** Fast end of the day range (growth 0.08/day higher). */
+  daysLow: number | null;
+  /** Slow end of the day range (growth 0.08/day lower), capped at one year. */
+  daysHigh: number | null;
+};
+
+export type ReachOutlook = {
+  /** Simulated day-over-day impression growth, set by the rank score. */
+  dailyGrowth: number;
+  /** Total views the model can ever reach. Set only when reach shrinks each day. */
+  ceiling: number | null;
+  milestones: ReachMilestone[];
+};
+
 export type ReviewResult = {
   audience: number;
   seed: number;
@@ -153,6 +194,8 @@ export type ReviewResult = {
   timeline: TimelineRow[];
   /** Predicted views day by day, for the reach visualiser. */
   days: DayRow[];
+  /** Projection of views over weeks and months. A model, not a forecast. */
+  outlook: ReachOutlook;
   demographics: {
     age: DemoRow[];
     gender: DemoRow[];
@@ -385,6 +428,37 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
         0.1 * clamp01(rates.share / 0.02),
     );
 
+  // Long-range projection. Day 1 is the same 1,000-impression test wave. Each
+  // later day adds impressions at a rate set by the score: a Strong video (80+)
+  // grows reach, a lower score shrinks each day and has a ceiling. This is a
+  // simple model, shown with a range so it reads as a projection, not a forecast.
+  const viewsDay1 = rates.view * 1000;
+  const dailyGrowth = Math.max(0.45, Math.min(1.45, 1 + (score - 80) / 100));
+  const fastGrowth = Math.min(1.6, dailyGrowth + 0.08);
+  const slowGrowth = Math.max(0.2, dailyGrowth - 0.08);
+  const milestones: ReachMilestone[] = MILESTONES.map(({ target, label }) => {
+    const central = daysToTarget(target, viewsDay1, dailyGrowth);
+    if (central === null) return { target, label, state: "out", days: null, daysLow: null, daysHigh: null };
+    if (central > REACH_HORIZON_DAYS) {
+      return { target, label, state: "slow", days: null, daysLow: null, daysHigh: null };
+    }
+    const lowRaw = daysToTarget(target, viewsDay1, fastGrowth);
+    const highRaw = daysToTarget(target, viewsDay1, slowGrowth);
+    return {
+      target,
+      label,
+      state: "reachable",
+      days: Math.max(1, Math.round(central)),
+      daysLow: lowRaw === null ? null : Math.max(1, Math.round(lowRaw)),
+      daysHigh: highRaw === null || highRaw > REACH_HORIZON_DAYS ? null : Math.max(1, Math.round(highRaw)),
+    };
+  });
+  const outlook: ReachOutlook = {
+    dailyGrowth,
+    ceiling: dailyGrowth < 1 ? Math.round(viewsDay1 / (1 - dailyGrowth)) : null,
+    milestones,
+  };
+
   const fixes: string[] = [];
   if (h < 0.55) {
     fixes.push(
@@ -421,6 +495,7 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
     avgWatchSeconds: totals.views ? watchSeconds / totals.views : 0,
     timeline,
     days,
+    outlook,
     demographics: {
       age: AGE_BANDS.map((band) => demoRow(band, ageMap.get(band)!)),
       gender: GENDERS.map((g) => demoRow(g, genderMap.get(g)!)),
@@ -438,6 +513,19 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
 export function reachWorldStart(totalDays: number, reduceMotion: boolean): { day: number; playing: boolean } {
   const last = Math.max(1, totalDays);
   return reduceMotion ? { day: last, playing: false } : { day: 1, playing: true };
+}
+
+/**
+ * Days for a stream that starts at `viewsDay1` views per day and grows by
+ * `growth` each day to pass `target` total views. Null when it never does.
+ */
+export function daysToTarget(target: number, viewsDay1: number, growth: number): number | null {
+  if (viewsDay1 <= 0 || target <= 0) return null;
+  if (Math.abs(growth - 1) < 1e-9) return target / viewsDay1;
+  const term = 1 + (target * (growth - 1)) / viewsDay1;
+  if (term <= 0) return null;
+  const days = Math.log(term) / Math.log(growth);
+  return days > 0 ? days : null;
 }
 
 export function formatPct(part: number, whole: number) {

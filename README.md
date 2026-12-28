@@ -8,12 +8,17 @@ Upload a video or paste a YouTube, TikTok or Vimeo link. You get:
 - a cold-start rank score out of 100,
 - predicted views, likes, saves, shares and watch time per 1,000 feed impressions,
 - a 7-day "reach world" that shows how views rise, slow down and stop,
+- reach targets: simulated days to pass 1K, 5K, 25K, 50K, 100K, 500K, 1M and
+  5M views, or why the model says a target is out of reach,
 - predicted viewers by age, gender and country,
 - a short list of fixes.
 
 It is a deterministic simulation built from the video's title, hook, length and
-details. It is a prediction, not platform data. It does not buy, generate or
-automate views. Uploaded files stay on your device.
+details. It is not platform data and not a forecast. The long-range reach
+targets are a projection with a day range: only a Strong score (80+) grows
+reach in the model, lower scores shrink each day and stop at a ceiling. Real
+views depend on the platform, the audience and timing. ClipCheck does not buy,
+generate or automate views. Uploaded files stay on your device.
 
 ## Download the apps
 

@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { COUNTRIES, reachWorldStart, type ReviewResult } from "@/lib/video-review/simulate";
+import { COUNTRIES, reachWorldStart, type ReachMilestone, type ReviewResult } from "@/lib/video-review/simulate";
 
 const DAY_MS = 900;
 
 type CountryRow = ReviewResult["demographics"]["country"][number];
 
-function WorldMap({ rows }: { rows: CountryRow[] }) {
+function compactCount(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, "")}K`;
+  return String(n);
+}
+
+/** World map with viewer share by country. Shown inside the "Who watches" panel. */
+export function WorldMap({ rows }: { rows: CountryRow[] }) {
   const byName = new Map(COUNTRIES.map((c) => [c.name, c]));
   const top = rows.slice(0, 5);
 
@@ -16,7 +23,7 @@ function WorldMap({ rows }: { rows: CountryRow[] }) {
       viewBox="0 0 360 180"
       role="img"
       aria-label="World map with viewer share by country"
-      className="mt-4 w-full rounded-xl border border-[color:var(--vr-line)] bg-[color:var(--vr-surface)]"
+      className="mt-1 w-full rounded-xl border border-[color:var(--vr-line)] bg-[color:var(--vr-surface)]"
     >
       {/* Simple latitude/longitude grid, not a geographic outline */}
       {[30, 60, 90, 120, 150].map((y) => (
@@ -33,7 +40,16 @@ function WorldMap({ rows }: { rows: CountryRow[] }) {
         const y = 90 - c.lat;
         const r = 2.5 + row.viewerShare * 42;
         return (
-          <circle key={row.label} cx={x} cy={y} r={r} fill="var(--vr-mint-strong)" fillOpacity="0.68" stroke="var(--vr-surface)" strokeWidth="0.8">
+          <circle
+            key={row.label}
+            cx={x}
+            cy={y}
+            r={r}
+            fill="var(--vr-mint-strong)"
+            fillOpacity="0.68"
+            stroke="var(--vr-surface)"
+            strokeWidth="0.8"
+          >
             <title>{`${row.label}: ${(row.viewerShare * 100).toFixed(1)}% of viewers`}</title>
           </circle>
         );
@@ -63,9 +79,29 @@ function WorldMap({ rows }: { rows: CountryRow[] }) {
   );
 }
 
+function milestoneText(m: ReachMilestone, ceiling: number | null) {
+  if (m.state === "reachable" && m.days !== null) {
+    const main = m.days === 1 ? "~1 day" : `~${m.days} days`;
+    const hasRange =
+      m.daysLow !== null && m.daysHigh !== null && m.daysLow !== m.daysHigh && (m.daysLow !== m.days || m.daysHigh !== m.days);
+    return {
+      main,
+      sub: hasRange ? `range ${m.daysLow}–${m.daysHigh} days` : `about ${m.days} ${m.days === 1 ? "day" : "days"}`,
+    };
+  }
+  if (m.state === "slow") {
+    return { main: "Over a year", sub: "at this simulated rate" };
+  }
+  return {
+    main: "Out of reach",
+    sub: ceiling !== null ? `model stops at ~${compactCount(ceiling)} views` : "model cannot get there",
+  };
+}
+
 /**
  * Animated 7-day reach timeline: views rise on day 1, get smaller each day,
- * then stop. With reduced motion the final state shows immediately.
+ * then stop. Below it, the long-range reach targets. With reduced motion the
+ * final state shows immediately.
  */
 export function ReachWorld({ result }: { result: ReviewResult }) {
   const totalDays = result.days.length;
@@ -104,33 +140,22 @@ export function ReachWorld({ result }: { result: ReviewResult }) {
           ? "Views are slowing down"
           : "Only a few new views are left";
 
-  const top = result.demographics.country.slice(0, 3);
-
   return (
     <div className="vr-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="vr-kicker">The reach world</p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <p className="vr-kicker">The reach world · 7-day test</p>
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="vr-serif text-4xl font-medium leading-none">{current.cumulative}</span>
             <span className="text-sm text-[color:var(--vr-muted)]">views per 1,000 impressions</span>
           </div>
         </div>
-        <span
-          className="rounded-full border border-[color:var(--vr-mint-strong)] bg-[color:var(--vr-mint)] px-3 py-1.5 text-xs font-medium text-[color:var(--vr-ink)]"
-          role="status"
-        >
+        <span className="vr-pill" role="status">
           Day {day} of {totalDays} · {status}
         </span>
       </div>
 
-      <p className="mt-2 text-xs text-[color:var(--vr-muted)]">
-        {stopped
-          ? "After day 7 the test stops: no new views from these 1,000 impressions."
-          : `New today: +${current.views} views.`}
-      </p>
-
-      <div className="mt-4 flex h-28 items-end gap-1.5" aria-hidden="true">
+      <div className="mt-3 flex h-20 items-end gap-1.5" aria-hidden="true">
         {result.days.map((d) => {
           const i = d.day;
           const height = Math.max(4, Math.round((d.views / maxDaily) * 100));
@@ -159,13 +184,13 @@ export function ReachWorld({ result }: { result: ReviewResult }) {
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-2 flex items-center justify-between gap-2">
         <p className="text-xs leading-5 text-[color:var(--vr-muted)]">
-          Day 1 carries most views. Each day adds fewer. Then reach stops.
+          {stopped ? `After day 7 the test stops. New today: +${current.views} views.` : `New today: +${current.views} views.`}
         </p>
         <button
           type="button"
-          className="vr-btn-ghost !min-h-10 !px-4 !text-xs"
+          className="vr-btn-ghost !min-h-11 !px-4 !text-xs"
           onClick={() => {
             setDay(1);
             setPlaying(true);
@@ -175,15 +200,28 @@ export function ReachWorld({ result }: { result: ReviewResult }) {
         </button>
       </div>
 
-      <div className="mt-6 border-t border-[color:var(--vr-line)] pt-5">
-        <p className="vr-kicker">Where they watch</p>
-        <WorldMap rows={result.demographics.country} />
-        <p className="mt-2 text-xs leading-5 text-[color:var(--vr-muted)]">
-          Top:{" "}
-          {top
-            .map((row) => `${row.label} ${(row.viewerShare * 100).toFixed(1)}%`)
-            .join(" · ")}
-          . Full list under Who watches.
+      <div className="mt-4 border-t border-[color:var(--vr-line)] pt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="vr-kicker">Reach targets</p>
+          <p className="text-[11px] text-[color:var(--vr-muted)]">
+            Projection if impressions keep arriving at the simulated rate
+          </p>
+        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {result.outlook.milestones.map((m) => {
+            const text = milestoneText(m, result.outlook.ceiling);
+            return (
+              <div key={m.target} className="vr-tile">
+                <dt className="vr-tile-k">{m.label} views</dt>
+                <dd className="vr-tile-v">{text.main}</dd>
+                <dd className="vr-tile-sub">{text.sub}</dd>
+              </div>
+            );
+          })}
+        </dl>
+        <p className="mt-3 text-xs leading-5 text-[color:var(--vr-muted)]">
+          A simulation, not a forecast. Real views depend on the platform, the audience and timing. The model starts
+          from 1,000 impressions on day 1, and the rank score sets how fast reach grows or shrinks.
         </p>
       </div>
     </div>

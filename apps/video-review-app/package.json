@@ -1,7 +1,7 @@
 {
   "name": "sceneio-video-review-app",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Installable apps (macOS, Windows, Android) for the Sceneio Studio simulated video reviewer.",
   "scripts": {
     "web": "bun run scripts/build-web.ts",

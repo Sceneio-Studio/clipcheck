@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { INTERESTS, simulateVideo, type ReviewResult } from "@/lib/video-review/simulate";
 import { readVideoLink } from "@/lib/video-review/link";
-import { ReachWorld } from "@/components/video-review/reach-world";
+import { ReachWorld, WorldMap } from "@/components/video-review/reach-world";
 
 type Mode = "describe" | "upload" | "link";
 
@@ -201,12 +201,13 @@ export function VideoReviewer() {
   const rk = r ? rating(r.score) : null;
   const vertical = fileInfo ? fileInfo.height >= fileInfo.width : true;
   const linkBusy = linkStatus.state === "loading" || busy;
+  const watchedPct = r && r.duration ? Math.round((r.avgWatchSeconds / r.duration) * 100) : 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <form onSubmit={onSubmit} className="vr-card space-y-6" noValidate>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <form onSubmit={onSubmit} className="vr-card space-y-4" noValidate>
         <div>
-          <p className="vr-kicker mb-3">Add the video</p>
+          <p className="vr-kicker mb-2">Add the video</p>
           <div role="group" aria-label="How do you want to add the video?" className="vr-tabs">
             {MODES.map((m) => (
               <button
@@ -223,7 +224,7 @@ export function VideoReviewer() {
         </div>
 
         {mode === "upload" ? (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <label htmlFor="vr-file" className="vr-label">
               Video file
             </label>
@@ -238,7 +239,7 @@ export function VideoReviewer() {
               MP4, MOV or WebM. The file stays in your browser. We read the length, shape and first frame.
             </p>
             {fileInfo ? (
-              <div className="grid gap-3 border-t border-[color:var(--vr-line)] pt-4 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-center">
+              <div className="grid gap-3 border-t border-[color:var(--vr-line)] pt-3 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-center">
                 {videoUrl ? (
                   <video
                     src={videoUrl}
@@ -247,7 +248,7 @@ export function VideoReviewer() {
                     playsInline
                     controls
                     aria-label="Preview of the selected video"
-                    className="h-36 w-full rounded-xl border border-[color:var(--vr-line)] object-cover sm:h-28"
+                    className="h-36 w-full rounded-xl border border-[color:var(--vr-line)] object-cover sm:h-24"
                   />
                 ) : null}
                 <div className="min-w-0 text-sm">
@@ -263,7 +264,7 @@ export function VideoReviewer() {
         ) : null}
 
         {mode === "link" ? (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <label htmlFor="vr-link" className="vr-label">
               Video link
             </label>
@@ -321,12 +322,12 @@ export function VideoReviewer() {
           </label>
           <textarea
             id="vr-hook"
-            className="vr-input min-h-24 resize-y"
+            className="vr-input min-h-20 resize-y"
             value={hook}
             onChange={(e) => setHook(e.target.value)}
             placeholder="Stop posting at the wrong time. Here is why the first 2 seconds decide everything."
             maxLength={300}
-            rows={3}
+            rows={2}
           />
           <p className="mt-1 text-xs text-[color:var(--vr-muted)]">What do viewers hear in the first 2 seconds?</p>
         </div>
@@ -349,7 +350,7 @@ export function VideoReviewer() {
 
         <fieldset>
           <legend className="vr-label">Topics</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="flex flex-wrap gap-2">
             {INTERESTS.map((tag) => (
               <label key={tag} className="vr-chip" data-active={tags.includes(tag)}>
                 <input
@@ -398,32 +399,77 @@ export function VideoReviewer() {
         </button>
       </form>
 
-      <section aria-live="polite" aria-label="Simulation result">
+      <section aria-live="polite" aria-label="Simulation result" className="min-w-0">
         {!r ? (
-          <div className="vr-card flex min-h-64 items-center justify-center text-center">
+          <div className="vr-card flex min-h-56 items-center justify-center text-center">
             <p className="max-w-xs text-sm leading-6 text-[color:var(--vr-muted)]">
-              Fill in the video and run the simulation. Your score and fixes show here.
+              Fill in the video and run the simulation. Your score, reach targets and fixes show here.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="vr-card">
-              <p className="vr-kicker">Cold-start rank score</p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="vr-serif text-6xl font-medium leading-none">{r.score.toFixed(0)}</span>
-                <span className="text-sm text-[color:var(--vr-muted)]">/ 100</span>
-                {rk ? <span className={`ml-auto text-sm font-semibold ${rk.tone}`}>{rk.label}</span> : null}
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="vr-kicker">Cold-start rank score</p>
+                {rk ? <span className={`text-sm font-semibold ${rk.tone}`}>{rk.label}</span> : null}
               </div>
-              <p className="mt-3 text-xs text-[color:var(--vr-muted)]">
-                {r.audience.toLocaleString()} simulated viewers · seed {r.seed}
-              </p>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="vr-serif text-5xl font-medium leading-none">{r.score.toFixed(0)}</span>
+                <span className="text-sm text-[color:var(--vr-muted)]">/ 100</span>
+                <span className="ml-auto text-xs text-[color:var(--vr-muted)]">
+                  {r.audience.toLocaleString()} simulated viewers · seed {r.seed}
+                </span>
+              </div>
+              <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--vr-line)] pt-3">
+                <div>
+                  <dt className="vr-mini-k">Views / 1,000</dt>
+                  <dd className="vr-mini-v">{r.per1000.views}</dd>
+                </div>
+                <div>
+                  <dt className="vr-mini-k">Avg watch time</dt>
+                  <dd className="vr-mini-v">{r.avgWatchSeconds.toFixed(1)}s</dd>
+                  <dd className="vr-mini-sub">
+                    {watchedPct}% of {r.duration}s watched
+                  </dd>
+                </div>
+                <div>
+                  <dt className="vr-mini-k">Saves + shares</dt>
+                  <dd className="vr-mini-v">{r.per1000.saves + r.per1000.shares}</dd>
+                  <dd className="vr-mini-sub">per 1,000</dd>
+                </div>
+              </dl>
             </div>
 
             <ReachWorld result={r} />
 
             <div className="vr-card">
-              <p className="vr-kicker">Predicted per 1,000 feed impressions</p>
-              <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="vr-kicker">What to improve</p>
+                <span className="text-[11px] text-[color:var(--vr-muted)]">
+                  {r.fixes.length === 1 ? "1 fix" : `${r.fixes.length} fixes`}
+                </span>
+              </div>
+              <ul className="mt-2.5 space-y-2">
+                {r.fixes.map((fix) => (
+                  <li key={fix} className="flex gap-2.5 text-sm leading-6">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--vr-mint-strong)]"
+                    />
+                    <span>{fix}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <details className="vr-card vr-details">
+              <summary>
+                <span className="vr-kicker">Predicted per 1,000 impressions</span>
+                <span className="vr-sum-hint">
+                  {r.per1000.views} views · {r.per1000.likes} likes · {r.per1000.saves} saves
+                </span>
+              </summary>
+              <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {[
                   { k: "Views", v: r.per1000.views, sub: `${(r.rates.view * 100).toFixed(1)}% stopped` },
                   {
@@ -437,7 +483,7 @@ export function VideoReviewer() {
                   {
                     k: "Average watch time",
                     v: `${r.avgWatchSeconds.toFixed(1)}s`,
-                    sub: `of ${r.duration}s · ${r.duration ? Math.round((r.avgWatchSeconds / r.duration) * 100) : 0}% watched`,
+                    sub: `of ${r.duration}s · ${watchedPct}% watched`,
                   },
                 ].map((m) => (
                   <div key={m.k} className="vr-stat">
@@ -447,14 +493,17 @@ export function VideoReviewer() {
                   </div>
                 ))}
               </dl>
-            </div>
+            </details>
 
-            <div className="vr-card">
-              <p className="vr-kicker">Views over time</p>
+            <details className="vr-card vr-details">
+              <summary>
+                <span className="vr-kicker">Views over time</span>
+                <span className="vr-sum-hint">Hour 1 to day 7</span>
+              </summary>
               <p className="mt-2 text-sm text-[color:var(--vr-muted)]">
                 Predicted cumulative views if reach grows to 1,000 feed impressions.
               </p>
-              <div className="mt-3 overflow-x-auto">
+              <div className="mt-2 overflow-x-auto">
                 <table className="vr-table">
                   <thead>
                     <tr>
@@ -474,20 +523,25 @@ export function VideoReviewer() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </details>
 
-            <div className="vr-card">
-              <p className="vr-kicker">Who watches</p>
+            <details className="vr-card vr-details">
+              <summary>
+                <span className="vr-kicker">Who watches</span>
+                <span className="vr-sum-hint">Age, gender, country and map</span>
+              </summary>
               <p className="mt-2 text-sm text-[color:var(--vr-muted)]">
                 Predicted viewers by age range, gender and country, out of {r.totals.views.toLocaleString()} simulated
                 viewers.
               </p>
+              <p className="vr-label mt-4">Where they watch</p>
+              <WorldMap rows={r.demographics.country} />
               {[
                 { title: "Age range", rows: r.demographics.age },
                 { title: "Gender", rows: r.demographics.gender },
                 { title: "Country", rows: r.demographics.country },
               ].map((group) => (
-                <div key={group.title} className="mt-5">
+                <div key={group.title} className="mt-4">
                   <p className="vr-label">{group.title}</p>
                   <div className="overflow-x-auto">
                     <table className="vr-table">
@@ -515,16 +569,21 @@ export function VideoReviewer() {
                   </div>
                 </div>
               ))}
-            </div>
+            </details>
 
             {tags.length > 0 ? (
-              <div className="vr-card">
-                <p className="vr-kicker">Interest match</p>
+              <details className="vr-card vr-details">
+                <summary>
+                  <span className="vr-kicker">Interest match</span>
+                  <span className="vr-sum-hint">
+                    {r.totals.matched.toLocaleString()} of {r.audience.toLocaleString()} viewers
+                  </span>
+                </summary>
                 <p className="mt-2 text-sm">
                   {r.totals.matched.toLocaleString()} of {r.audience.toLocaleString()} viewers share a topic with the
                   video.
                 </p>
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-2 overflow-x-auto">
                   <table className="vr-table">
                     <thead>
                       <tr>
@@ -566,20 +625,8 @@ export function VideoReviewer() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </details>
             ) : null}
-
-            <div className="vr-card">
-              <p className="vr-kicker">What to improve</p>
-              <ul className="mt-3 space-y-2.5">
-                {r.fixes.map((fix) => (
-                  <li key={fix} className="flex gap-3 text-sm leading-6">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--vr-mint-strong)]" />
-                    <span>{fix}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         )}
       </section>

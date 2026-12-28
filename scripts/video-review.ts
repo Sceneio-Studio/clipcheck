@@ -90,6 +90,20 @@ function main() {
     console.log(`  Day ${row.day}   new ${String(row.views).padStart(4)}   total ${String(row.cumulative).padStart(4)}`);
   }
   console.log("");
+  console.log("Reach targets (simulation, not a forecast; day 1 starts at 1,000 impressions):");
+  for (const m of r.outlook.milestones) {
+    const text =
+      m.state === "reachable" && m.days !== null
+        ? `about ${m.days} ${m.days === 1 ? "day" : "days"}` +
+          (m.daysLow !== null && m.daysHigh !== null && (m.daysLow !== m.days || m.daysHigh !== m.days)
+            ? ` (range ${m.daysLow}-${m.daysHigh})`
+            : "")
+        : m.state === "slow"
+          ? "over a year at this simulated rate"
+          : `out of reach${r.outlook.ceiling !== null ? ` (model stops at about ${r.outlook.ceiling.toLocaleString()} views)` : ""}`;
+    console.log(`  ${m.label.padEnd(5)} ${text}`);
+  }
+  console.log("");
   const demoTable = (title: string, rows: typeof r.demographics.age) => {
     console.log(`${title}:`);
     for (const row of rows) {
