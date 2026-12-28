@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# env and local secrets
+.env
+.env.*
+!.env.example
+
+# app build output and native toolchains
+apps/video-review-app/web/
+apps/video-review-app/.tmp/
+apps/video-review-app/dist/
+apps/video-review-app/node_modules/
+apps/video-review-app/src-tauri/target/
+apps/video-review-app/src-tauri/gen/
+apps/video-review-app/android/.gradle/
+apps/video-review-app/android/build/
+apps/video-review-app/android/app/build/
+apps/video-review-app/android/local.properties
+apps/video-review-app/android/keystore.properties
+apps/video-review-app/android/*.keystore
+apps/video-review-app/android/app/*.keystore
+apps/video-review-app/android/capacitor-cordova-android-plugins/
+apps/video-review-app/android/app/src/main/assets/
+apps/video-review-app/android/app/src/main/res/xml/config.xml
+
+# logs and os
+*.log
+.DS_Store

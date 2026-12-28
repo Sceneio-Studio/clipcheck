@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Video review page — scoped mint & beige theme. */
+.vr-page {
+  --vr-bg: #f5efe3;
+  --vr-panel: #fcf9f3;
+  --vr-surface: #fffdf9;
+  --vr-ink: #14332b;
+  --vr-muted: #566b63;
+  --vr-line: #e3d8c5;
+  --vr-mint: #d8efe3;
+  --vr-mint-soft: #edf7f1;
+  --vr-mint-strong: #1e6b55;
+  --vr-mint-deep: #124a3a;
+  --vr-danger-bg: #fbeeea;
+  --vr-danger-line: #ecc9c1;
+  --vr-danger-ink: #8a3324;
+  min-height: 100vh;
+  background: var(--vr-bg);
+  color: var(--vr-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.vr-page :focus-visible {
+  outline: 2px solid var(--vr-mint-strong);
+  outline-offset: 2px;
+}
+.vr-page .vr-serif {
+  font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+.vr-page .vr-card {
+  border-radius: 16px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-panel);
+  padding: 24px;
+}
+.vr-page .vr-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vr-muted);
+}
+.vr-page .vr-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vr-muted);
+}
+.vr-page .vr-input {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-surface);
+  padding: 11px 14px;
+  font-size: 15px;
+  color: var(--vr-ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vr-page .vr-input::placeholder {
+  color: #9aa9a1;
+}
+.vr-page .vr-input:focus-visible {
+  border-color: var(--vr-mint-strong);
+  box-shadow: 0 0 0 3px rgba(30, 107, 85, 0.16);
+  outline: none;
+}
+.vr-page .vr-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-surface);
+}
+.vr-page .vr-tab {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  color: var(--vr-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.vr-page .vr-tab:hover {
+  color: var(--vr-ink);
+}
+.vr-page .vr-tab[aria-pressed="true"] {
+  background: var(--vr-mint);
+  border-color: var(--vr-mint-strong);
+  color: var(--vr-ink);
+  font-weight: 600;
+}
+.vr-page .vr-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-surface);
+  color: var(--vr-muted);
+  font-size: 14px;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.vr-page .vr-chip:hover {
+  border-color: var(--vr-mint-strong);
+  color: var(--vr-ink);
+}
+.vr-page .vr-chip[data-active="true"] {
+  background: var(--vr-mint);
+  border-color: var(--vr-mint-strong);
+  color: var(--vr-ink);
+  font-weight: 500;
+}
+.vr-page .vr-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--vr-ink);
+  cursor: pointer;
+}
+.vr-page .vr-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--vr-mint-strong);
+}
+.vr-page .vr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--vr-mint-strong);
+  background: var(--vr-mint-strong);
+  color: #f7f3ea;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.vr-page .vr-btn:hover {
+  background: var(--vr-mint-deep);
+  border-color: var(--vr-mint-deep);
+}
+.vr-page .vr-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.vr-page .vr-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-surface);
+  color: var(--vr-ink);
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.vr-page .vr-btn-ghost:hover:not(:disabled) {
+  border-color: var(--vr-mint-strong);
+  background: var(--vr-mint-soft);
+}
+.vr-page .vr-btn-ghost:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.vr-page .vr-note {
+  border-radius: 12px;
+  border: 1px solid #cfe6d8;
+  background: var(--vr-mint-soft);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #2b4a40;
+}
+.vr-page .vr-error {
+  border-radius: 12px;
+  border: 1px solid var(--vr-danger-line);
+  background: var(--vr-danger-bg);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--vr-danger-ink);
+}
+.vr-page .vr-stat {
+  border-radius: 12px;
+  border: 1px solid var(--vr-line);
+  background: var(--vr-surface);
+  padding: 14px;
+}
+.vr-page .vr-stat-k {
+  font-size: 12px;
+  color: var(--vr-muted);
+}
+.vr-page .vr-stat-v {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vr-ink);
+}
+.vr-page .vr-stat-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--vr-muted);
+}
+.vr-page .vr-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.vr-page .vr-table th {
+  border-bottom: 1px solid var(--vr-line);
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vr-muted);
+}
+.vr-page .vr-table td {
+  border-bottom: 1px solid var(--vr-line);
+  padding: 10px;
+  color: var(--vr-ink);
+  font-variant-numeric: tabular-nums;
+}
+.vr-page .vr-table tr:last-child td {
+  border-bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vr-page * {
+    transition: none !important;
+  }
+}

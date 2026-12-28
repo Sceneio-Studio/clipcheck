@@ -1,0 +1,20 @@
+{
+  "name": "sceneio-video-review-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Installable apps (macOS, Windows, Android) for the Sceneio Studio simulated video reviewer.",
+  "scripts": {
+    "web": "bun run scripts/build-web.ts",
+    "mac": "bun run web && CI=true tauri build --target universal-apple-darwin --bundles dmg",
+    "win": "bun run web && bash scripts/nsis-macos-workaround.sh && PATH=\"/tmp/vr-nsi-bin:/opt/homebrew/opt/llvm/bin:$PATH\" tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis",
+    "apk": "bun run web && cap sync android && JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home} ANDROID_HOME=${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools} ./android/gradlew -p android assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7",
+    "@capacitor/core": "^7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7",
+    "@tauri-apps/cli": "^2"
+  }
+}
