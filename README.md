@@ -15,6 +15,22 @@ It is a deterministic simulation built from the video's title, hook, length and
 details. It is a prediction, not platform data. It does not buy, generate or
 automate views. Uploaded files stay on your device.
 
+## Download the apps
+
+Get the apps from the [Releases page](https://github.com/Sceneio-Studio/clipcheck/releases/latest).
+No account or install step is needed for the [web page](https://github.com/Sceneio-Studio/clipcheck#run-it).
+
+| App | File | First-time note |
+| --- | --- | --- |
+| macOS (Apple silicon and Intel) | [ClipCheck-mac-universal.dmg](https://github.com/Sceneio-Studio/clipcheck/releases/latest/download/ClipCheck-mac-universal.dmg) | Not notarized. Right-click the app and choose **Open** the first time. |
+| Windows 10/11, 64-bit | [ClipCheck-windows-x64-setup.exe](https://github.com/Sceneio-Studio/clipcheck/releases/latest/download/ClipCheck-windows-x64-setup.exe) | Not code-signed. If SmartScreen warns, choose **More info** then **Run anyway**. |
+| Android 7 and newer | [ClipCheck-android.apk](https://github.com/Sceneio-Studio/clipcheck/releases/latest/download/ClipCheck-android.apk) | Allow installs from this source when Android asks. |
+
+SHA-256 checksums for each release are in
+[`SHA256SUMS.txt`](https://github.com/Sceneio-Studio/clipcheck/releases/latest/download/SHA256SUMS.txt).
+The apps work offline. Only the link reader needs the internet, to fetch the
+public title from YouTube, TikTok or Vimeo.
+
 ## Run it
 
 Needs [Bun](https://bun.sh). Then:
