@@ -81,3 +81,9 @@ bun run typecheck
 bun test
 bun run build
 ```
+
+## License
+
+MIT License. See [`LICENSE`](LICENSE). You may use, copy, change, share and
+sell this code, also in closed products. You must keep the copyright notice and
+the license text with it. The code comes with no warranty.
