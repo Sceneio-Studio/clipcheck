@@ -205,7 +205,7 @@ export function VideoReviewer() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <form onSubmit={onSubmit} className="vr-card space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="vr-card space-y-3" noValidate>
         <div>
           <p className="vr-kicker mb-2">Add the video</p>
           <div role="group" aria-label="How do you want to add the video?" className="vr-tabs">
@@ -407,29 +407,34 @@ export function VideoReviewer() {
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="vr-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="vr-kicker">Cold-start rank score</p>
                 {rk ? <span className={`text-sm font-semibold ${rk.tone}`}>{rk.label}</span> : null}
               </div>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="vr-serif text-5xl font-medium leading-none">{r.score.toFixed(0)}</span>
+                <span className="vr-serif text-4xl font-medium leading-none">{r.score.toFixed(0)}</span>
                 <span className="text-sm text-[color:var(--vr-muted)]">/ 100</span>
                 <span className="ml-auto text-xs text-[color:var(--vr-muted)]">
                   {r.audience.toLocaleString()} simulated viewers · seed {r.seed}
                 </span>
               </div>
-              <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--vr-line)] pt-3">
+              <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-[color:var(--vr-line)] pt-3 sm:grid-cols-4">
                 <div>
                   <dt className="vr-mini-k">Views / 1,000</dt>
                   <dd className="vr-mini-v">{r.per1000.views}</dd>
                 </div>
                 <div>
+                  <dt className="vr-mini-k">Watch time</dt>
+                  <dd className="vr-mini-v">{r.per1000.watches}m</dd>
+                  <dd className="vr-mini-sub">per 1,000</dd>
+                </div>
+                <div>
                   <dt className="vr-mini-k">Avg watch time</dt>
                   <dd className="vr-mini-v">{r.avgWatchSeconds.toFixed(1)}s</dd>
                   <dd className="vr-mini-sub">
-                    {watchedPct}% of {r.duration}s watched
+                    {watchedPct}% of {r.duration}s
                   </dd>
                 </div>
                 <div>
@@ -484,6 +489,11 @@ export function VideoReviewer() {
                     k: "Average watch time",
                     v: `${r.avgWatchSeconds.toFixed(1)}s`,
                     sub: `of ${r.duration}s · ${watchedPct}% watched`,
+                  },
+                  {
+                    k: "Watch time",
+                    v: `${r.per1000.watches}m`,
+                    sub: `per 1,000 · ${Math.round(r.totalWatchSeconds)}s total`,
                   },
                 ].map((m) => (
                   <div key={m.k} className="vr-stat">

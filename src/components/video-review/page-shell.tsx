@@ -8,13 +8,13 @@ export function VideoReviewPage() {
   return (
     <div className="vr-page">
       <header className="border-b border-[color:var(--vr-line)]">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
-          <span className="vr-serif text-lg font-semibold tracking-tight">Sceneio Studio</span>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+          <span className="vr-serif text-base font-semibold tracking-tight">Sceneio Studio</span>
           <span className="vr-kicker">Video review · simulated audience</span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-7 sm:px-8 sm:py-10">
+      <main className="mx-auto max-w-5xl px-5 py-5 sm:px-8 sm:py-7">
         <div className="max-w-2xl">
           <p className="vr-kicker">Before you post</p>
           <h1 className="vr-serif mt-2 text-3xl font-medium leading-[1.08] sm:text-4xl">
@@ -30,11 +30,11 @@ export function VideoReviewPage() {
           </p>
         </div>
 
-        <div className="mt-6 sm:mt-8">
+        <div className="mt-4 sm:mt-5">
           <VideoReviewer />
         </div>
 
-        <footer className="mt-10 border-t border-[color:var(--vr-line)] pt-5 text-xs text-[color:var(--vr-muted)]">
+        <footer className="mt-6 border-t border-[color:var(--vr-line)] pt-4 text-xs text-[color:var(--vr-muted)]">
           Sceneio Studio · Simulated Video Reviewer · open to everyone, no login needed
         </footer>
       </main>

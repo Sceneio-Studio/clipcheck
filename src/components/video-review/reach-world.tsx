@@ -79,14 +79,23 @@ export function WorldMap({ rows }: { rows: CountryRow[] }) {
   );
 }
 
+function formatDays(days: number): string {
+  if (days <= 7) return `${days} ${days === 1 ? "day" : "days"}`;
+  if (days <= 30) return `${Math.round(days / 7)} ${Math.round(days / 7) === 1 ? "week" : "weeks"}`;
+  if (days <= 365) return `${Math.round(days / 30)} ${Math.round(days / 30) === 1 ? "month" : "months"}`;
+  return `${(days / 365).toFixed(1)} years`;
+}
+
 function milestoneText(m: ReachMilestone, ceiling: number | null) {
   if (m.state === "reachable" && m.days !== null) {
-    const main = m.days === 1 ? "~1 day" : `~${m.days} days`;
+    const main = `~${formatDays(m.days)}`;
     const hasRange =
       m.daysLow !== null && m.daysHigh !== null && m.daysLow !== m.daysHigh && (m.daysLow !== m.days || m.daysHigh !== m.days);
     return {
       main,
-      sub: hasRange ? `range ${m.daysLow}–${m.daysHigh} days` : `about ${m.days} ${m.days === 1 ? "day" : "days"}`,
+      sub: hasRange
+        ? `range ${formatDays(m.daysLow!)}–${formatDays(m.daysHigh!)}`
+        : `about ${m.days} ${m.days === 1 ? "day" : "days"}`,
     };
   }
   if (m.state === "slow") {
@@ -146,7 +155,7 @@ export function ReachWorld({ result }: { result: ReviewResult }) {
         <div>
           <p className="vr-kicker">The reach world · 7-day test</p>
           <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="vr-serif text-4xl font-medium leading-none">{current.cumulative}</span>
+            <span className="vr-serif text-3xl font-medium leading-none">{current.cumulative}</span>
             <span className="text-sm text-[color:var(--vr-muted)]">views per 1,000 impressions</span>
           </div>
         </div>
@@ -155,7 +164,7 @@ export function ReachWorld({ result }: { result: ReviewResult }) {
         </span>
       </div>
 
-      <div className="mt-3 flex h-20 items-end gap-1.5" aria-hidden="true">
+      <div className="mt-3 flex h-16 items-end gap-1.5" aria-hidden="true">
         {result.days.map((d) => {
           const i = d.day;
           const height = Math.max(4, Math.round((d.views / maxDaily) * 100));

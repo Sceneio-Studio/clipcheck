@@ -181,6 +181,8 @@ export type ReviewResult = {
     likes: number;
     saves: number;
     shares: number;
+    /** Total watch minutes per 1,000 simulated viewers. */
+    watches: number;
   };
   segments: {
     matched: SegmentStats;
@@ -190,6 +192,8 @@ export type ReviewResult = {
   duration: number;
   /** Average seconds watched per viewer. */
   avgWatchSeconds: number;
+  /** Total seconds watched across all viewers. */
+  totalWatchSeconds: number;
   /** Predicted cumulative views over time, per 1,000 feed impressions. */
   timeline: TimelineRow[];
   /** Predicted views day by day, for the reach visualiser. */
@@ -391,6 +395,7 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
     likes: Math.round(rates.like * rates.view * 1000),
     saves: Math.round(rates.save * rates.view * 1000),
     shares: Math.round(rates.share * rates.view * 1000),
+    watches: Math.round((watchSeconds / 60) * (1000 / audience)),
   };
 
   const demoRow = (label: string, s: SegmentStats): DemoRow => ({
@@ -433,11 +438,20 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
   // grows reach, a lower score shrinks each day and has a ceiling. This is a
   // simple model, shown with a range so it reads as a projection, not a forecast.
   const viewsDay1 = rates.view * 1000;
-  const dailyGrowth = Math.max(0.45, Math.min(1.45, 1 + (score - 80) / 100));
-  const fastGrowth = Math.min(1.6, dailyGrowth + 0.08);
-  const slowGrowth = Math.max(0.2, dailyGrowth - 0.08);
+  // Realistic decay model: most videos lose 30-60% of views each day.
+  // Strong videos (80+) hold or grow slightly (algorithmic push).
+  // Decent videos (60-80) decay slowly. Weak videos (<60) decay fast.
+  const dailyGrowth =
+    score >= 80
+      ? 1.0 + (score - 80) / 100 * 0.4
+      : score >= 60
+        ? 0.78 + (score - 60) / 20 * 0.22
+        : 0.4 + (score / 60) * 0.38;
+  const clampedGrowth = Math.max(0.3, Math.min(1.25, dailyGrowth));
+  const fastGrowth = Math.min(1.35, clampedGrowth + 0.06);
+  const slowGrowth = Math.max(0.2, clampedGrowth - 0.06);
   const milestones: ReachMilestone[] = MILESTONES.map(({ target, label }) => {
-    const central = daysToTarget(target, viewsDay1, dailyGrowth);
+    const central = daysToTarget(target, viewsDay1, clampedGrowth);
     if (central === null) return { target, label, state: "out", days: null, daysLow: null, daysHigh: null };
     if (central > REACH_HORIZON_DAYS) {
       return { target, label, state: "slow", days: null, daysLow: null, daysHigh: null };
@@ -454,8 +468,8 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
     };
   });
   const outlook: ReachOutlook = {
-    dailyGrowth,
-    ceiling: dailyGrowth < 1 ? Math.round(viewsDay1 / (1 - dailyGrowth)) : null,
+    dailyGrowth: clampedGrowth,
+    ceiling: clampedGrowth < 1 ? Math.round(viewsDay1 / (1 - clampedGrowth)) : null,
     milestones,
   };
 
@@ -493,6 +507,7 @@ export function simulateVideo(input: ReviewInput): ReviewResult {
     segments,
     duration,
     avgWatchSeconds: totals.views ? watchSeconds / totals.views : 0,
+    totalWatchSeconds: watchSeconds,
     timeline,
     days,
     outlook,

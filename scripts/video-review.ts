@@ -79,6 +79,7 @@ function main() {
   console.log(`  Saves                    : ${r.per1000.saves}   (${(r.rates.save * 100).toFixed(1)}% of viewers)`);
   console.log(`  Shares                   : ${r.per1000.shares}   (${(r.rates.share * 100).toFixed(1)}% of viewers)`);
   console.log(`  Average watch time       : ${r.avgWatchSeconds.toFixed(1)}s of ${r.duration}s`);
+  console.log(`  Total watch time         : ${Math.round(r.totalWatchSeconds)}s (${r.per1000.watches} min per 1,000)`);
   console.log("");
   console.log("Predicted views over time (per 1,000 feed impressions):");
   for (const row of r.timeline) {
