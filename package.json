@@ -12,6 +12,7 @@
     "test": "bun test",
     "review": "bun run scripts/video-review.ts",
     "app:web": "bun run --cwd apps/video-review-app web",
+    "app:sync-site": "bun run app:web && bun run scripts/sync-site-web.ts",
     "app:mac": "bun run --cwd apps/video-review-app mac",
     "app:win": "bun run --cwd apps/video-review-app win",
     "app:apk": "bun run --cwd apps/video-review-app apk"
