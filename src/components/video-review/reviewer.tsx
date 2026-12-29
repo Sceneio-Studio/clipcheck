@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { INTERESTS, simulateVideo, type ReviewResult } from "@/lib/video-review/simulate";
-import { readVideoLink } from "@/lib/video-review/link";
+import { readVideoLink, type LinkPlatform } from "@/lib/video-review/link";
 import { ReachWorld, WorldMap } from "@/components/video-review/reach-world";
 
 type Mode = "describe" | "upload" | "link";
@@ -10,6 +10,14 @@ type Mode = "describe" | "upload" | "link";
 type FileInfo = { name: string; duration: number; width: number; height: number; poster: string | null };
 
 type LinkStatus = { state: "idle" | "loading" | "ok" | "error"; message: string };
+
+type LinkPreview = {
+  platform: LinkPlatform;
+  creator?: string;
+  thumbnail?: string;
+  duration?: number;
+  tags: string[];
+};
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "describe", label: "Describe it" },
@@ -88,6 +96,8 @@ export function VideoReviewer() {
 
   const [link, setLink] = useState("");
   const [linkStatus, setLinkStatus] = useState<LinkStatus>({ state: "idle", message: "" });
+  const [linkPreview, setLinkPreview] = useState<LinkPreview | null>(null);
+  const [linkVertical, setLinkVertical] = useState<boolean | null>(null);
 
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [error, setError] = useState("");
@@ -140,7 +150,7 @@ export function VideoReviewer() {
     }
   }
 
-  async function fetchLink(): Promise<{ ok: boolean; title?: string } | null> {
+  async function fetchLink(): Promise<{ title: string; duration: number; tags: string[] } | null> {
     const raw = link.trim();
     if (!/^https?:\/\//i.test(raw)) {
       setLinkStatus({ state: "error", message: "Paste a full link that starts with https://" });
@@ -148,19 +158,41 @@ export function VideoReviewer() {
     }
     setLinkStatus({ state: "loading", message: "Reading the link…" });
     const data = await readVideoLink(raw);
-    if (!data.ok) {
+    if (!data.ok || !data.title) {
       setLinkStatus({ state: "error", message: data.message ?? "Could not read this link." });
       return null;
     }
-    if (data.title) setTitle(data.title);
-    setLinkStatus({ state: "ok", message: data.message ?? "Link read." });
-    return data;
+
+    setTitle(data.title);
+    const nextTags = data.tags?.length ? data.tags : tags;
+    if (data.tags?.length) setTags(nextTags);
+
+    let nextDuration = duration;
+    let message = data.message ?? "Link read.";
+    if (data.duration) {
+      nextDuration = Math.max(3, Math.min(180, data.duration));
+      setDuration(nextDuration);
+      if (data.duration > 180) {
+        message = `${data.platform} says this video is ${data.duration}s long. ClipCheck scores short videos up to 180s, so Length is set to 180s.`;
+      }
+    }
+    if (data.vertical !== undefined) setLinkVertical(data.vertical);
+
+    setLinkPreview({
+      platform: data.platform!,
+      creator: data.creator,
+      thumbnail: data.thumbnail,
+      duration: data.duration,
+      tags: data.tags ?? [],
+    });
+    setLinkStatus({ state: "ok", message });
+    return { title: data.title, duration: nextDuration, tags: nextTags };
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    let effectiveTitle = title;
+    let effective = { title, duration, tags };
 
     if (mode === "upload" && !fileInfo) {
       setError("Choose a video file first.");
@@ -175,31 +207,31 @@ export function VideoReviewer() {
       const info = await fetchLink();
       setBusy(false);
       if (!info) return;
-      if (info.title) effectiveTitle = info.title;
+      effective = info;
     }
 
-    if (!effectiveTitle.trim() && !hook.trim()) {
+    if (!effective.title.trim() && !hook.trim()) {
       setError("Add a title or a hook first.");
       return;
     }
 
     setResult(
       simulateVideo({
-        title: effectiveTitle,
+        title: effective.title,
         hook,
-        duration,
-        tags,
+        duration: effective.duration,
+        tags: effective.tags,
         captions,
         face,
         cta,
-        vertical: fileInfo ? fileInfo.height >= fileInfo.width : true,
+        vertical: fileInfo ? fileInfo.height >= fileInfo.width : linkVertical ?? true,
       }),
     );
   }
 
   const r = result;
   const rk = r ? rating(r.score) : null;
-  const vertical = fileInfo ? fileInfo.height >= fileInfo.width : true;
+  const vertical = fileInfo ? fileInfo.height >= fileInfo.width : linkVertical ?? true;
   const linkBusy = linkStatus.state === "loading" || busy;
   const watchedPct = r && r.duration ? Math.round((r.avgWatchSeconds / r.duration) * 100) : 0;
 
@@ -278,6 +310,8 @@ export function VideoReviewer() {
                 value={link}
                 onChange={(e) => {
                   setLink(e.target.value);
+                  setLinkPreview(null);
+                  setLinkVertical(null);
                   if (linkStatus.state !== "idle") setLinkStatus({ state: "idle", message: "" });
                 }}
               />
@@ -286,13 +320,42 @@ export function VideoReviewer() {
               </button>
             </div>
             <p className="text-xs leading-5 text-[color:var(--vr-muted)]">
-              YouTube, TikTok and Vimeo links work. We read the public title and creator. Add the first line under
-              Hook so the simulation can score it.
+              YouTube, TikTok and Vimeo links work. We read the public title, creator and thumbnail. Vimeo also
+              gives the length and shape. A link does not hold the first line (Hook) or real views.
             </p>
             {linkStatus.state === "ok" ? (
               <p className="vr-note" role="status">
                 {linkStatus.message}
               </p>
+            ) : null}
+            {linkStatus.state === "ok" && linkPreview ? (
+              <div className="grid gap-3 border-t border-[color:var(--vr-line)] pt-3 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-center">
+                {linkPreview.thumbnail ? (
+                  <img
+                    src={linkPreview.thumbnail}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-24 w-full rounded-xl border border-[color:var(--vr-line)] object-cover sm:h-20"
+                  />
+                ) : null}
+                <div className="min-w-0 text-sm">
+                  <p className="break-words font-medium">{title}</p>
+                  <p className="mt-1 text-xs leading-5 text-[color:var(--vr-muted)]">
+                    {[
+                      linkPreview.creator,
+                      linkPreview.platform,
+                      linkPreview.duration ? `${linkPreview.duration}s` : "Length not in link",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  {linkPreview.tags.length > 0 ? (
+                    <p className="mt-1 text-xs leading-5 text-[color:var(--vr-muted)]">
+                      Topics guessed from the title: {linkPreview.tags.join(", ")}. Change them if wrong.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
             ) : null}
             {linkStatus.state === "error" ? (
               <p className="vr-error" role="alert">

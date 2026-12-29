@@ -1,6 +1,6 @@
 {
   "name": "clipcheck",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Test a short video on 5,000 simulated viewers before you post. Web page, CLI and macOS/Windows/Android apps from one codebase.",

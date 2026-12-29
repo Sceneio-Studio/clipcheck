@@ -3,7 +3,7 @@
 **Test a short video on 5,000 simulated viewers before you post.**
 
 ClipCheck is a free tool from [Sceneio Studio](https://github.com/Sceneio-Studio).
-Upload a video or paste a YouTube, TikTok or Vimeo link. You get:
+Upload a video, describe it, or paste a YouTube, TikTok or Vimeo link. A link gives the title, creator and thumbnail (Vimeo also gives length and shape); add the hook yourself. You get:
 
 - a cold-start rank score out of 100,
 - predicted views, likes, saves, shares and watch time per 1,000 feed impressions,
@@ -72,7 +72,7 @@ Toolchains, signing notes and the NSIS workaround for macOS are in
 | Path | What it does |
 | --- | --- |
 | `src/lib/video-review/simulate.ts` | The 5,000-persona model: seeded, rule-based, no network |
-| `src/lib/video-review/link.ts` | Reads the public title of a YouTube, TikTok or Vimeo link |
+| `src/lib/video-review/link.ts` | Reads the public title, creator and thumbnail of a YouTube, TikTok or Vimeo link (Vimeo also gives length and shape) and guesses topics from the title |
 | `src/components/video-review/` | The page shell, the reviewer form and results, the reach world |
 | `src/app/video-review/page.tsx` | The `/video-review` route |
 | `scripts/video-review.ts` | Command-line version of the reviewer |

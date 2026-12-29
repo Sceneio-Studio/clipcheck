@@ -1,6 +1,6 @@
 [package]
 name = "sceneio-video-review"
-version = "0.3.0"
+version = "0.4.0"
 description = "Sceneio Studio simulated video reviewer"
 authors = ["Sceneio Studio"]
 edition = "2021"
